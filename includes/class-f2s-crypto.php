@@ -103,7 +103,7 @@ class F2S_Crypto {
 	 * @return string
 	 */
 	private static function get_key() {
-		$material = defined( 'AUTH_KEY' ) ? AUTH_KEY : '';
+		$material  = defined( 'AUTH_KEY' ) ? AUTH_KEY : '';
 		$material .= defined( 'SECURE_AUTH_KEY' ) ? SECURE_AUTH_KEY : '';
 		$material .= defined( 'LOGGED_IN_KEY' ) ? LOGGED_IN_KEY : '';
 		if ( '' === $material && function_exists( 'wp_salt' ) ) {
