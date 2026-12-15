@@ -190,10 +190,11 @@ class F2S_Admin {
 		wp_enqueue_script(
 			'f2s-admin-js',
 			F2S_PLUGIN_URL . 'assets/js/admin.js',
-			array(),
+			array( 'wp-i18n' ),
 			$js_ver,
 			true
 		);
+		wp_set_script_translations( 'f2s-admin-js', 'form2sheet', F2S_PLUGIN_DIR . 'languages' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$initial_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'dashboard';
