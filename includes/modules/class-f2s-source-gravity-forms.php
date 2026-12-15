@@ -139,6 +139,8 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function get_form( $form_id ) {
 		if ( ! class_exists( 'GFAPI' ) ) {
@@ -150,6 +152,8 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function get_form_fields( $form_id ) {
 		if ( ! class_exists( 'GFAPI' ) ) {
@@ -198,16 +202,66 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 		}
 
 		$meta_fields = array(
-			array( 'key' => 'entry_id', 'label' => __( 'Entry ID', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'date_created', 'label' => __( 'Submission Date', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'form_title', 'label' => __( 'Form Title', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'source_url', 'label' => __( 'Source URL', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'ip', 'label' => __( 'User IP Address', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'created_by', 'label' => __( 'Submitted By (User)', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'payment_status', 'label' => __( 'Payment Status', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'payment_amount', 'label' => __( 'Payment Amount', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'transaction_id', 'label' => __( 'Transaction ID', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'custom_value', 'label' => __( 'Custom / Merge Tag Value…', 'form2sheet' ), 'type' => 'custom', 'group' => 'custom' ),
+			array(
+				'key'   => 'entry_id',
+				'label' => __( 'Entry ID', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'date_created',
+				'label' => __( 'Submission Date', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'form_title',
+				'label' => __( 'Form Title', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'source_url',
+				'label' => __( 'Source URL', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'ip',
+				'label' => __( 'User IP Address', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'created_by',
+				'label' => __( 'Submitted By (User)', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'payment_status',
+				'label' => __( 'Payment Status', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'payment_amount',
+				'label' => __( 'Payment Amount', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'transaction_id',
+				'label' => __( 'Transaction ID', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'custom_value',
+				'label' => __( 'Custom / Merge Tag Value…', 'form2sheet' ),
+				'type'  => 'custom',
+				'group' => 'custom',
+			),
 		);
 
 		return array_merge( $fields, $meta_fields );
@@ -215,6 +269,8 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function count_entries( $form_id ) {
 		if ( ! class_exists( 'GFAPI' ) || ! method_exists( 'GFAPI', 'count_entries' ) ) {
@@ -225,6 +281,10 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
+	 * @param mixed $offset Entry offset.
+	 * @param mixed $limit Maximum number of entries.
 	 */
 	public function get_entries( $form_id, $offset = 0, $limit = 20 ) {
 		if ( ! class_exists( 'GFAPI' ) ) {
@@ -233,14 +293,22 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 		$entries = GFAPI::get_entries(
 			absint( $form_id ),
 			array( 'status' => 'active' ),
-			array( 'key' => 'id', 'direction' => 'ASC' ),
-			array( 'offset' => absint( $offset ), 'page_size' => absint( $limit ) )
+			array(
+				'key'       => 'id',
+				'direction' => 'ASC',
+			),
+			array(
+				'offset'    => absint( $offset ),
+				'page_size' => absint( $limit ),
+			)
 		);
 		return is_wp_error( $entries ) || ! is_array( $entries ) ? array() : $entries;
 	}
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $entry_id Entry ID.
 	 */
 	public function get_entry( $entry_id ) {
 		if ( ! class_exists( 'GFAPI' ) ) {
@@ -252,6 +320,11 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $key Key.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
+	 * @param mixed $date_format PHP date format.
 	 */
 	public function extract_entry_value( $key, $form, $entry, $date_format = 'd/m/Y h:i:s A' ) {
 		switch ( $key ) {
@@ -311,7 +384,7 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 				if ( empty( $raw ) ) {
 					return '';
 				}
-				if ( ! empty( $field->multipleFiles ) ) {
+				if ( ! empty( $field->multipleFiles ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Gravity Forms field API property.
 					$files = json_decode( (string) $raw, true );
 					return is_array( $files ) ? implode( ', ', $files ) : (string) $raw;
 				}
@@ -335,7 +408,10 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 				return is_array( $decoded ) ? implode( ', ', $decoded ) : (string) $raw;
 
 			case 'list':
-				$items = maybe_unserialize( $raw );
+				// Submission values are user-controlled; never instantiate serialized PHP objects.
+				$items = is_string( $raw ) && is_serialized( $raw )
+					? @unserialize( trim( $raw ), array( 'allowed_classes' => false ) ) // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- List submissions use PHP serialization; object instantiation is disabled and malformed values are suppressed.
+					: $raw;
 				if ( is_array( $items ) ) {
 					$rows = array();
 					foreach ( $items as $item ) {
@@ -368,6 +444,11 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $template Merge tag template.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
+	 * @param mixed $date_format PHP date format.
 	 */
 	public function resolve_custom_value( $template, $form, $entry, $date_format = 'd/m/Y h:i:s A' ) {
 		if ( '' === $template ) {
@@ -401,6 +482,10 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $feed Integration feed.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
 	 */
 	public function evaluate_conditional_logic( $feed, $form, $entry ) {
 		$logic = is_array( $feed['conditional_logic'] ) ? $feed['conditional_logic'] : json_decode( (string) $feed['conditional_logic'], true );
@@ -438,6 +523,9 @@ class F2S_Source_Gravity_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $entry_id Entry ID.
+	 * @param mixed $note Entry note.
 	 */
 	public function add_entry_note( $entry_id, $note ) {
 		if ( ! $entry_id || ! class_exists( 'GFAPI' ) ) {
