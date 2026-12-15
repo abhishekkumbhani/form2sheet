@@ -12,7 +12,7 @@ Sync Gravity Forms, Fluent Forms, and Contact Form 7 to Google Sheets in real ti
 
 == Description ==
 
-**Form2Sheet** is a modular **WordPress forms to Google Sheets integration** built by [Abhishek Kumbhani](https://fullstackdude.com/). It connects **Gravity Forms**, **Fluent Forms**, and **Contact Form 7** directly to **Google Sheets** in real time or via background WP-Cron queues without loading any CSS or JavaScript on your public site.
+Form2Sheet is a modular WordPress forms to Google Sheets integration built by Abhishek Kumbhani (https://fullstackdude.com/). It connects Gravity Forms, Fluent Forms, and Contact Form 7 directly to Google Sheets in real time or via background WP-Cron queues without loading any CSS or JavaScript on your public site.
 
 Use it to route leads, event registrations, order inquiries, or support submissions straight into Google Spreadsheets with multi-account Google OAuth 2.0, smart column mapping, duplicate prevention, and detailed sync logs.
 
@@ -26,19 +26,19 @@ Use it to route leads, event registrations, order inquiries, or support submissi
 
 = Supported Form Plugins =
 
-* **Gravity Forms:** Real-time submission sync, Forms list `Sheet Integration` status badge, Entries table `Sheet Sync` check/cross column, toolbar `Open Google Sheet` direct-tab button, Entry Detail `Send to Google Sheets` meta box, compound fields, file uploads, and conditional logic.
-* **Fluent Forms:** Real-time submission sync (`fluentform/submission_inserted`), Forms list `Sheet Integration` column, compound Name/Address sub-fields, file uploads, checkboxes, date fields, conditional logic, and batch backfill sync.
-* **Contact Form 7:** Real-time submission sync (`wpcf7_before_send_mail`), Forms list `Sheet Integration` status badge column, shortcode tag discovery (`text`, `email`, `select`, `checkbox`, `radio`, `acceptance`, `hidden`, `file`, and custom/3rd-party tags), piped-value mapping (`label|value`), special mail tags (`_remote_ip`, `_url`, `_post_title`, `_user_agent`), and conditional logic.
-* **Roadmap:** WPForms, Ninja Forms, Formidable Forms, Forminator, Elementor Forms, WS Form, Everest Forms, JetFormBuilder, and MetForm.
+* Gravity Forms: Real-time submission sync, Forms list `Sheet Integration` status badge, Entries table `Sheet Sync` check/cross column, toolbar `Open Google Sheet` direct-tab button, Entry Detail `Send to Google Sheets` meta box, compound fields, file uploads, and conditional logic.
+* Fluent Forms: Real-time submission sync (`fluentform/submission_inserted`), Forms list `Sheet Integration` column, compound Name/Address sub-fields, file uploads, checkboxes, date fields, conditional logic, and batch backfill sync.
+* Contact Form 7: Real-time submission sync (`wpcf7_before_send_mail`), Forms list `Sheet Integration` status badge column, shortcode tag discovery (`text`, `email`, `select`, `checkbox`, `radio`, `acceptance`, `hidden`, `file`, and custom/3rd-party tags), piped-value mapping (`label|value`), special mail tags (`_remote_ip`, `_url`, `_post_title`, `_user_agent`), and conditional logic.
+* Roadmap: WPForms, Ninja Forms, Formidable Forms, Forminator, Elementor Forms, WS Form, Everest Forms, JetFormBuilder, and MetForm.
 
 = Key Features =
 
-* **Column Mapping & Custom Headers:** Auto-map form fields to Row 1 headers, reorder columns and sync the order to Google Sheets, add/edit/delete custom headers (including spaces), and combine static text with merge tags (`{entry_id}`, `{form_title}`, `{date}`, `{source_url}`).
-* **Header Row Formatting:** Freeze Row 1, bold headers (without bolding Row 2+ data rows), apply header background fill, auto-resize columns, or insert headers above existing data.
-* **Duplicate Prevention & Upsert:** Allow all rows, skip duplicates by matching a unique column (such as Email or Entry ID), or update existing rows in place.
-* **Manual Backfill Sync:** Sync historical entries in batches using 4 modes: Skip Already Synced Entries, Skip Duplicates by Column, Update Existing Rows (Upsert), or Sync All Entries.
-* **Conditional Logic:** Sync only submissions matching `ALL` or `ANY` rules (`is`, `is not`, `contains`, `starts with`, `greater than`, `less than`, `is empty`, `is not empty`).
-* **Dashboard & Sync Logs:** Track 14-day Synced vs. Failed activity, available forms and entry counts, execution latency, and one-click retry for failed submissions.
+* Column Mapping & Custom Headers: Auto-map form fields to Row 1 headers, reorder columns and sync the order to Google Sheets, add/edit/delete custom headers (including spaces), and combine static text with merge tags (`{entry_id}`, `{form_title}`, `{date}`, `{source_url}`).
+* Header Row Formatting: Freeze Row 1, bold headers (without bolding Row 2+ data rows), apply header background fill, auto-resize columns, or insert headers above existing data.
+* Duplicate Prevention & Upsert: Allow all rows, skip duplicates by matching a unique column (such as Email or Entry ID), or update existing rows in place.
+* Manual Backfill Sync: Sync historical entries in batches using 4 modes: Skip Already Synced Entries, Skip Duplicates by Column, Update Existing Rows (Upsert), or Sync All Entries.
+* Conditional Logic: Sync only submissions matching `ALL` or `ANY` rules (`is`, `is not`, `contains`, `starts with`, `greater than`, `less than`, `is empty`, `is not empty`).
+* Dashboard & Sync Logs: Track 14-day Synced vs. Failed activity, available forms and entry counts, execution latency, and one-click retry for failed submissions.
 
 = Security & Data Handling =
 
@@ -48,39 +48,39 @@ Use it to route leads, event registrations, order inquiries, or support submissi
 
 == Installation ==
 
-1. Upload the `form2sheet` folder to `/wp-content/plugins/`, or install the ZIP via **Plugins → Add New → Upload Plugin**.
-2. Activate **Form2Sheet** in WordPress.
-3. Open **Form2Sheet → Modules** to enable **Gravity Forms** and/or **Fluent Forms**.
-4. Go to **Form2Sheet → Settings**, add your Google Cloud OAuth 2.0 Client ID and Client Secret, and connect your Google account(s).
-5. Launch the **Setup Wizard** to connect your forms to Google Sheets.
+1. Upload the `form2sheet` folder to `/wp-content/plugins/`, or install the ZIP via Plugins -> Add New -> Upload Plugin.
+2. Activate Form2Sheet in WordPress.
+3. Open Form2Sheet -> Modules to enable Gravity Forms, Fluent Forms, and/or Contact Form 7.
+4. Go to Form2Sheet -> Settings, add your Google Cloud OAuth 2.0 Client ID and Client Secret, and connect your Google account(s).
+5. Launch the Setup Wizard to connect your forms to Google Sheets.
 
 == External Services ==
 
 This plugin connects to Google APIs (Google OAuth 2.0, Google Sheets API v4, and Google Drive API v3) only when an administrator configures Google OAuth credentials, connects a Google account, or syncs form entries to Google Spreadsheets.
 
-* **Service provider:** Google LLC
-* **Terms of Service:** https://policies.google.com/terms
-* **Privacy Policy:** https://policies.google.com/privacy
+* Service provider: Google LLC
+* Terms of Service: https://policies.google.com/terms
+* Privacy Policy: https://policies.google.com/privacy
 
 == Frequently Asked Questions ==
 
 = How does Form2Sheet connect WordPress forms to Google Sheets? =
-Form2Sheet uses Google OAuth 2.0 and the Google Sheets API v4 to authenticate directly with your Google account and append or update rows whenever a Gravity Forms or Fluent Forms entry is submitted.
+Form2Sheet uses Google OAuth 2.0 and the Google Sheets API v4 to authenticate directly with your Google account and append or update rows whenever a Gravity Forms, Fluent Forms, or Contact Form 7 entry is submitted.
 
 = Does Form2Sheet load unused code or slow down my frontend? =
 No. Form2Sheet loads zero CSS and zero JavaScript on public frontend pages, and disabled form modules never load their hooks or integration classes.
 
-= Can I use Gravity Forms and Fluent Forms together on the same site? =
-Yes. Enable both modules in **Form2Sheet → Modules** and connect any form from either plugin to any connected Google account, spreadsheet, or worksheet tab.
+= Can I use Gravity Forms, Fluent Forms, and Contact Form 7 together on the same site? =
+Yes. Enable the modules you need in Form2Sheet -> Modules and connect any form from any enabled plugin to any connected Google account, spreadsheet, or worksheet tab.
 
 = Can I connect multiple Google accounts and multiple OAuth credentials? =
-Yes. You can store multiple Google Cloud OAuth 2.0 credentials in **Form2Sheet → Settings** and connect multiple Google accounts. Each account refreshes tokens using its own paired credential.
+Yes. You can store multiple Google Cloud OAuth 2.0 credentials in Form2Sheet -> Settings and connect multiple Google accounts. Each account refreshes tokens using its own paired credential.
 
 = How do I fix Google Error 400: redirect_uri_mismatch? =
-Copy the exact **Authorized Redirect URI** from **Form2Sheet → Settings** (`?page=form2sheet&f2s_oauth_callback=1`) and paste it into **Authorized redirect URIs** in your Google Cloud Console OAuth 2.0 Web Client.
+Copy the exact Authorized Redirect URI from Form2Sheet -> Settings (`?page=form2sheet&f2s_oauth_callback=1`) and paste it into Authorized redirect URIs in your Google Cloud Console OAuth 2.0 Web Client.
 
 = How do I avoid duplicate rows during Manual Backfill Sync? =
-Click **Sync Entries** on any integration and choose **Skip Already Synced Entries** (fast Sync Logs check), **Skip Duplicates Matching a Specific Column**, or **Update Existing Rows (Upsert)**.
+Click Sync Entries on any integration and choose Skip Already Synced Entries (fast Sync Logs check), Skip Duplicates Matching a Specific Column, or Update Existing Rows (Upsert).
 
 = Does Form2Sheet migrate existing Gravity Sheet Pro settings? =
 Yes. On activation, Form2Sheet automatically migrates existing `gsp_*` OAuth credentials, connected Google accounts, and Gravity Forms feeds into `f2s_*` tables if empty.
@@ -88,4 +88,4 @@ Yes. On activation, Form2Sheet automatically migrates existing `gsp_*` OAuth cre
 == Changelog ==
 
 = 1.0.0 =
-* Initial release with modular Gravity Forms and Fluent Forms adapters, multi-credential OAuth 2.0, 5-step Setup Wizard, live Sheet verification, custom headers, duplicate-safe Manual Backfill Sync, analytics dashboard, and searchable Docs/FAQ.
+* Initial release with modular Gravity Forms, Fluent Forms, and Contact Form 7 adapters, multi-credential OAuth 2.0, 5-step Setup Wizard, live Sheet verification, custom headers, duplicate-safe Manual Backfill Sync, analytics dashboard, and searchable Docs/FAQ.
