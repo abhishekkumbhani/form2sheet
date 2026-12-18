@@ -110,12 +110,16 @@ class F2S_Field_Mapper {
 			return '';
 		}
 
-		$first = $str[0];
-		if ( in_array( $first, array( '=', '@', "\t", "\r" ), true ) ) {
+		$first          = $str[0];
+		$formula_value  = ltrim( $str, " \t\n\r\0\x0B" );
+		$formula_prefix = '' !== $formula_value ? $formula_value[0] : '';
+
+		// Prefix potentially dangerous formulas even when whitespace hides the leading character.
+		if ( in_array( $first, array( "\t", "\n", "\r", "\0", "\x0B" ), true ) || in_array( $formula_prefix, array( '=', '@' ), true ) ) {
 			return "'" . $str;
 		}
 
-		if ( ( '+' === $first || '-' === $first ) && ! preg_match( '/^[+-]\s*\d[\d\s\-().]*$/', $str ) ) {
+		if ( in_array( $formula_prefix, array( '+', '-' ), true ) && ! preg_match( '/^[+-]\s*\d[\d\s\-().]*$/', $formula_value ) ) {
 			return "'" . $str;
 		}
 
@@ -171,6 +175,12 @@ class F2S_Field_Mapper {
 		return $mapping;
 	}
 
+	/**
+	 * Normalize label.
+	 *
+	 * @param mixed $str Str.
+	 * @return mixed Result of normalize label.
+	 */
 	private static function normalize_label( $str ) {
 		return preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $str ) );
 	}
