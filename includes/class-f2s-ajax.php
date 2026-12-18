@@ -120,11 +120,11 @@ class F2S_Ajax {
 		$modules         = $manager->get_modules_overview();
 		$active_adapters = $manager->get_active_adapters();
 
-		$accounts      = F2S_Google_OAuth::get_accounts();
-		$feeds_table   = $wpdb->prefix . 'f2s_feeds';
-		$logs_table    = $wpdb->prefix . 'f2s_logs';
-		$oauth_config  = F2S_Google_OAuth::get_client_config();
-		$general       = get_option( 'f2s_general_settings', array() );
+		$accounts     = F2S_Google_OAuth::get_accounts();
+		$feeds_table  = $wpdb->prefix . 'f2s_feeds';
+		$logs_table   = $wpdb->prefix . 'f2s_logs';
+		$oauth_config = F2S_Google_OAuth::get_client_config();
+		$general      = get_option( 'f2s_general_settings', array() );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$raw_feeds = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC', $feeds_table ), ARRAY_A );
@@ -155,18 +155,18 @@ class F2S_Ajax {
 			$acc_id    = (int) $feed['account_id'];
 			$form_meta = isset( $meta_by_source[ $src ][ $fid ] ) ? $meta_by_source[ $src ][ $fid ] : null;
 
-			$feed['source_label']     = isset( $module_labels[ $src ] ) ? $module_labels[ $src ] : ucfirst( $src );
-			$feed['form_title']       = $form_meta ? $form_meta['title'] : sprintf( '#%d', $fid );
-			$feed['form_edit_url']    = $this->get_form_edit_url( $src, $fid );
-			$feed['form_entries_url'] = $this->get_form_entries_url( $src, $fid );
-			$feed['entry_count']      = $form_meta ? $form_meta['entries'] : 0;
-			$feed['account_email'] = isset( $account_map[ $acc_id ] ) ? $account_map[ $acc_id ]['email'] : '';
+			$feed['source_label']        = isset( $module_labels[ $src ] ) ? $module_labels[ $src ] : ucfirst( $src );
+			$feed['form_title']          = $form_meta ? $form_meta['title'] : sprintf( '#%d', $fid );
+			$feed['form_edit_url']       = $this->get_form_edit_url( $src, $fid );
+			$feed['form_entries_url']    = $this->get_form_entries_url( $src, $fid );
+			$feed['entry_count']         = $form_meta ? $form_meta['entries'] : 0;
+			$feed['account_email']       = isset( $account_map[ $acc_id ] ) ? $account_map[ $acc_id ]['email'] : '';
 			$feed['last_synced_display'] = $feed['last_synced_at']
 				? wp_date( 'M j, Y g:i A', strtotime( $feed['last_synced_at'] . ' UTC' ) )
 				: '';
 
 			if ( ! empty( $feed['is_active'] ) ) {
-				$k = $src . ':' . $fid;
+				$k                         = $src . ':' . $fid;
 				$active_feeds_by_key[ $k ] = isset( $active_feeds_by_key[ $k ] ) ? $active_feeds_by_key[ $k ] + 1 : 1;
 			}
 
@@ -175,7 +175,7 @@ class F2S_Ajax {
 
 		foreach ( $active_adapters as $slug => $adapter ) {
 			foreach ( $adapter->get_forms() as $f ) {
-				$k = $slug . ':' . $f['id'];
+				$k               = $slug . ':' . $f['id'];
 				$forms_summary[] = array(
 					'id'           => (int) $f['id'],
 					'title'        => $f['title'],
@@ -194,7 +194,7 @@ class F2S_Ajax {
 			'failed'  => 0,
 			'pending' => 0,
 		);
-		$total_all = 0;
+		$total_all     = 0;
 		foreach ( (array) $status_rows as $sr ) {
 			$c          = isset( $sr['cnt'] ) ? (int) $sr['cnt'] : 0;
 			$total_all += $c;
@@ -271,7 +271,13 @@ class F2S_Ajax {
 					'total_synced'  => $total_synced,
 					'total_failed'  => $total_failed,
 					'total_pending' => $total_pending,
-					'active_feeds'  => count( array_filter( $feeds, static function ( $f ) { return ! empty( $f['is_active'] ); } ) ),
+					'active_feeds'  => count(
+						array_filter(
+							$feeds,
+							static function ( $f ) {
+								return ! empty( $f['is_active'] ); }
+						)
+					),
 					'total_feeds'   => count( $feeds ),
 					'success_rate'  => $success_rate,
 				),
@@ -290,6 +296,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to save oauth settings.
+	 *
+	 * @return mixed Result of ajax save oauth settings.
+	 */
 	public function ajax_save_oauth_settings() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -319,6 +330,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to delete oauth credential.
+	 *
+	 * @return mixed Result of ajax delete oauth credential.
+	 */
 	public function ajax_delete_oauth_credential() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -332,6 +348,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'message' => __( 'OAuth credential removed.', 'form2sheet' ) ) );
 	}
 
+	/**
+	 * Handle the AJAX request to get oauth url.
+	 *
+	 * @return mixed Result of ajax get oauth url.
+	 */
 	public function ajax_get_oauth_url() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -345,6 +366,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'auth_url' => $url ) );
 	}
 
+	/**
+	 * Handle the AJAX request to disconnect account.
+	 *
+	 * @return mixed Result of ajax disconnect account.
+	 */
 	public function ajax_disconnect_account() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -369,6 +395,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'message' => $msg ) );
 	}
 
+	/**
+	 * Handle the AJAX request to get spreadsheets.
+	 *
+	 * @return mixed Result of ajax get spreadsheets.
+	 */
 	public function ajax_get_spreadsheets() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -388,6 +419,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'spreadsheets' => $files ) );
 	}
 
+	/**
+	 * Handle the AJAX request to get worksheets.
+	 *
+	 * @return mixed Result of ajax get worksheets.
+	 */
 	public function ajax_get_worksheets() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -407,6 +443,11 @@ class F2S_Ajax {
 		wp_send_json_success( $meta );
 	}
 
+	/**
+	 * Handle the AJAX request to get sheet columns.
+	 *
+	 * @return mixed Result of ajax get sheet columns.
+	 */
 	public function ajax_get_sheet_columns() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -563,6 +604,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'valid' => true ) );
 	}
 
+	/**
+	 * Handle the AJAX request to create sheet headers.
+	 *
+	 * @return mixed Result of ajax create sheet headers.
+	 */
 	public function ajax_create_sheet_headers() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -614,6 +660,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to create custom header.
+	 *
+	 * @return mixed Result of ajax create custom header.
+	 */
 	public function ajax_create_custom_header() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -715,6 +766,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to create spreadsheet.
+	 *
+	 * @return mixed Result of ajax create spreadsheet.
+	 */
 	public function ajax_create_spreadsheet() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -802,6 +858,11 @@ class F2S_Ajax {
 		wp_send_json_success( $response );
 	}
 
+	/**
+	 * Handle the AJAX request to save feed.
+	 *
+	 * @return mixed Result of ajax save feed.
+	 */
 	public function ajax_save_feed() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -965,6 +1026,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to toggle feed.
+	 *
+	 * @return mixed Result of ajax toggle feed.
+	 */
 	public function ajax_toggle_feed() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -996,6 +1062,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'is_active' => $is_active ) );
 	}
 
+	/**
+	 * Handle the AJAX request to delete feed.
+	 *
+	 * @return mixed Result of ajax delete feed.
+	 */
 	public function ajax_delete_feed() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1015,6 +1086,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'message' => __( 'Integration deleted.', 'form2sheet' ) ) );
 	}
 
+	/**
+	 * Handle the AJAX request to test feed sync.
+	 *
+	 * @return mixed Result of ajax test feed sync.
+	 */
 	public function ajax_test_feed_sync() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1028,7 +1104,8 @@ class F2S_Ajax {
 		$row_values = array();
 		foreach ( $feed['field_mapping'] as $col ) {
 			$idx                = isset( $col['column_index'] ) ? (int) $col['column_index'] : 0;
-			$row_values[ $idx ] = ! empty( $col['source_key'] ) ? '[Test] ' . ( $col['sheet_header'] ?: $col['source_key'] ) : '';
+			$header             = ! empty( $col['sheet_header'] ) ? $col['sheet_header'] : $col['source_key'];
+			$row_values[ $idx ] = ! empty( $col['source_key'] ) ? '[Test] ' . $header : '';
 		}
 
 		if ( empty( $row_values ) ) {
@@ -1061,6 +1138,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to set freeze header.
+	 *
+	 * @return mixed Result of ajax set freeze header.
+	 */
 	public function ajax_set_freeze_header() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1130,6 +1212,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'message' => $msg ) );
 	}
 
+	/**
+	 * Handle the AJAX request to reorder sheet columns.
+	 *
+	 * @return mixed Result of ajax reorder sheet columns.
+	 */
 	public function ajax_reorder_sheet_columns() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1153,6 +1240,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'message' => __( 'Google Sheet columns reordered to match your mapping!', 'form2sheet' ) ) );
 	}
 
+	/**
+	 * Handle the AJAX request to manual sync entries.
+	 *
+	 * @return mixed Result of ajax manual sync entries.
+	 */
 	public function ajax_manual_sync_entries() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1194,7 +1286,7 @@ class F2S_Ajax {
 			global $wpdb;
 			$logs_table = $wpdb->prefix . 'f2s_logs';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$synced_ids = $wpdb->get_col(
+			$synced_ids         = $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT DISTINCT entry_id FROM %i WHERE feed_id = %d AND status = 'synced' AND entry_id > 0",
 					$logs_table,
@@ -1255,6 +1347,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to sync single entry.
+	 *
+	 * @return mixed Result of ajax sync single entry.
+	 */
 	public function ajax_sync_single_entry() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1339,12 +1436,17 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to get logs.
+	 *
+	 * @return mixed Result of ajax get logs.
+	 */
 	public function ajax_get_logs() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
 		global $wpdb;
 
-		$status  = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : 'all';
+		$status           = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : 'all';
 		$allowed_statuses = array( 'all', 'synced', 'failed', 'pending', 'skipped' );
 		if ( ! in_array( $status, $allowed_statuses, true ) ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid log status filter.', 'form2sheet' ) ) );
@@ -1391,6 +1493,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to retry log.
+	 *
+	 * @return mixed Result of ajax retry log.
+	 */
 	public function ajax_retry_log() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1420,6 +1527,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'message' => $res['message'] ) );
 	}
 
+	/**
+	 * Handle the AJAX request to bulk retry logs.
+	 *
+	 * @return mixed Result of ajax bulk retry logs.
+	 */
 	public function ajax_bulk_retry_logs() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1487,6 +1599,11 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Handle the AJAX request to clear logs.
+	 *
+	 * @return mixed Result of ajax clear logs.
+	 */
 	public function ajax_clear_logs() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1498,6 +1615,11 @@ class F2S_Ajax {
 		wp_send_json_success( array( 'message' => __( 'All sync logs cleared.', 'form2sheet' ) ) );
 	}
 
+	/**
+	 * Handle the AJAX request to save general settings.
+	 *
+	 * @return mixed Result of ajax save general settings.
+	 */
 	public function ajax_save_general_settings() {
 		check_ajax_referer( 'f2s_admin_nonce', 'nonce' );
 		$this->authorize();
@@ -1523,6 +1645,18 @@ class F2S_Ajax {
 		);
 	}
 
+	/**
+	 * Apply sheet date formatting.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $source_plugin Form plugin slug.
+	 * @param mixed $form_id Form ID.
+	 * @param mixed $field_mapping Field mapping.
+	 * @param mixed $date_format_override Date format override.
+	 * @return mixed Result of apply sheet date formatting.
+	 */
 	private function apply_sheet_date_formatting( $account_id, $spreadsheet_id, $sheet_name, $source_plugin, $form_id, $field_mapping, $date_format_override = '' ) {
 		if ( empty( $field_mapping ) || ! is_array( $field_mapping ) ) {
 			return;

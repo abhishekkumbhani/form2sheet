@@ -324,6 +324,8 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function get_form( $form_id ) {
 		global $wpdb;
@@ -336,6 +338,8 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function get_form_fields( $form_id ) {
 		$form = $this->get_form( $form_id );
@@ -383,13 +387,48 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 		}
 
 		$meta_fields = array(
-			array( 'key' => 'entry_id', 'label' => __( 'Entry ID', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'date_created', 'label' => __( 'Submission Date', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'form_title', 'label' => __( 'Form Title', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'source_url', 'label' => __( 'Source URL', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'ip', 'label' => __( 'User IP Address', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'created_by', 'label' => __( 'Submitted By (User)', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' ),
-			array( 'key' => 'custom_value', 'label' => __( 'Custom / Merge Tag Value…', 'form2sheet' ), 'type' => 'custom', 'group' => 'custom' ),
+			array(
+				'key'   => 'entry_id',
+				'label' => __( 'Entry ID', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'date_created',
+				'label' => __( 'Submission Date', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'form_title',
+				'label' => __( 'Form Title', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'source_url',
+				'label' => __( 'Source URL', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'ip',
+				'label' => __( 'User IP Address', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'created_by',
+				'label' => __( 'Submitted By (User)', 'form2sheet' ),
+				'type'  => 'meta',
+				'group' => 'meta',
+			),
+			array(
+				'key'   => 'custom_value',
+				'label' => __( 'Custom / Merge Tag Value…', 'form2sheet' ),
+				'type'  => 'custom',
+				'group' => 'custom',
+			),
 		);
 
 		return array_merge( $fields, $meta_fields );
@@ -397,6 +436,8 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function count_entries( $form_id ) {
 		global $wpdb;
@@ -407,6 +448,10 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
+	 * @param mixed $offset Entry offset.
+	 * @param mixed $limit Maximum number of entries.
 	 */
 	public function get_entries( $form_id, $offset = 0, $limit = 20 ) {
 		global $wpdb;
@@ -433,6 +478,8 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $entry_id Entry ID.
 	 */
 	public function get_entry( $entry_id ) {
 		global $wpdb;
@@ -445,6 +492,11 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $key Key.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
+	 * @param mixed $date_format PHP date format.
 	 */
 	public function extract_entry_value( $key, $form, $entry, $date_format = 'd/m/Y h:i:s A' ) {
 		switch ( $key ) {
@@ -508,6 +560,11 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $template Merge tag template.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
+	 * @param mixed $date_format PHP date format.
 	 */
 	public function resolve_custom_value( $template, $form, $entry, $date_format = 'd/m/Y h:i:s A' ) {
 		if ( '' === $template ) {
@@ -552,6 +609,10 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $feed Integration feed.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
 	 */
 	public function evaluate_conditional_logic( $feed, $form, $entry ) {
 		if ( empty( $feed['conditional_logic'] ) ) {
@@ -569,9 +630,9 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 			if ( empty( $rule['field_id'] ) ) {
 				continue;
 			}
-			$op      = ! empty( $rule['operator'] ) ? $rule['operator'] : 'is';
-			$target  = isset( $rule['value'] ) ? (string) $rule['value'] : '';
-			$actual  = $this->extract_entry_value( (string) $rule['field_id'], $form, $entry );
+			$op        = ! empty( $rule['operator'] ) ? $rule['operator'] : 'is';
+			$target    = isset( $rule['value'] ) ? (string) $rule['value'] : '';
+			$actual    = $this->extract_entry_value( (string) $rule['field_id'], $form, $entry );
 			$results[] = $this->compare_values( $actual, $op, $target );
 		}
 
@@ -584,6 +645,9 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $entry_id Entry ID.
+	 * @param mixed $note Entry note.
 	 */
 	public function add_entry_note( $entry_id, $note ) {
 		// Fluent Forms Pro handles submission logs internally; no-op in free core.
@@ -602,6 +666,12 @@ class F2S_Source_Fluent_Forms implements F2S_Source_Interface {
 	 */
 	private $inputs_cache = array();
 
+	/**
+	 * Extract raw inputs.
+	 *
+	 * @param mixed $form Form definition.
+	 * @return mixed Result of extract raw inputs.
+	 */
 	private function extract_raw_inputs( $form ) {
 		$fid = is_object( $form ) && isset( $form->id ) ? (int) $form->id : 0;
 		if ( $fid && isset( $this->inputs_cache[ $fid ] ) ) {

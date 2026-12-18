@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<ruleset name="Form2Sheet">
+	<description>WordPress Coding Standards checks for the Form2Sheet plugin.</description>
+
+	<rule ref="WordPress" />
+
+	<config name="minimum_supported_wp_version" value="6.2" />
+	<config name="testVersion" value="7.4-" />
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="gravityforms_edit_forms" />
+			</property>
+		</properties>
+	</rule>
+	<!-- The plugin bootstrap filename is required by WordPress and cannot follow the class filename rule. -->
+	<rule ref="WordPress.Files.FileName.InvalidClassFileName">
+		<severity>0</severity>
+	</rule>
+
+	<file>.</file>
+	<exclude-pattern>assets/js/</exclude-pattern>
+	<exclude-pattern>vendor/</exclude-pattern>
+
+	<arg name="extensions" value="php" />
+	<arg name="colors" />
+	<arg value="sp" />
+</ruleset>

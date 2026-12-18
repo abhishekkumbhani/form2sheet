@@ -61,14 +61,14 @@ class F2S_Module_Manager {
 	 */
 	private function __construct() {
 		$this->registry = array(
-			'gravityforms' => array(
+			'gravityforms'    => array(
 				'slug'      => 'gravityforms',
 				'label'     => 'Gravity Forms',
 				'class'     => 'F2S_Source_Gravity_Forms',
 				'file'      => F2S_PLUGIN_DIR . 'includes/modules/class-f2s-source-gravity-forms.php',
 				'available' => true,
 			),
-			'fluentform'   => array(
+			'fluentform'      => array(
 				'slug'      => 'fluentform',
 				'label'     => 'Fluent Forms',
 				'class'     => 'F2S_Source_Fluent_Forms',
@@ -522,7 +522,7 @@ class F2S_Module_Manager {
 		$badges_map    = array();
 
 		foreach ( (array) $forms as $f ) {
-			$fid                = isset( $f['id'] ) ? absint( $f['id'] ) : 0;
+			$fid = isset( $f['id'] ) ? absint( $f['id'] ) : 0;
 			if ( ! $fid ) {
 				continue;
 			}

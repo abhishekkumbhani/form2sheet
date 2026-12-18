@@ -108,6 +108,8 @@ final class Form2Sheet {
 	 */
 	private function init_hooks() {
 		add_action( 'plugins_loaded', array( $this, 'on_plugins_loaded' ), 5 );
+		// The schedule interval is supplied dynamically by F2S_Activator.
+		// phpcs:ignore WordPress.WP.CronInterval.ChangeDetected
 		add_filter( 'cron_schedules', array( 'F2S_Activator', 'add_cron_interval' ) );
 
 		if ( is_admin() ) {

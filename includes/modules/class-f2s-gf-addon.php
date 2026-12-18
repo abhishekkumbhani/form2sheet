@@ -20,17 +20,67 @@ GFForms::include_feed_addon_framework();
  */
 class F2S_GF_AddOn extends GFFeedAddOn {
 
-	protected $_version = F2S_VERSION;
-	protected $_min_gravityforms_version = '2.5';
-	protected $_slug = 'form2sheet';
-	protected $_path = 'form2sheet/form2sheet.php';
-	protected $_full_path = F2S_PLUGIN_FILE;
-	protected $_title = 'Form2Sheet';
-	protected $_short_title = 'Form2Sheet';
+	/**
+	 * Current Form2Sheet plugin version.
+	 *
+	 * @var string
+	 */
+	protected $_version = F2S_VERSION; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework API property.
+	/**
+	 * Minimum supported Gravity Forms version.
+	 *
+	 * @var string
+	 */
+	protected $_min_gravityforms_version = '2.5'; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework API property.
+	/**
+	 * Gravity Forms add-on slug.
+	 *
+	 * @var string
+	 */
+	protected $_slug = 'form2sheet'; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework API property.
+	/**
+	 * Plugin path used by the Gravity Forms add-on framework.
+	 *
+	 * @var string
+	 */
+	protected $_path = 'form2sheet/form2sheet.php'; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework API property.
+	/**
+	 * Absolute plugin path used by the Gravity Forms add-on framework.
+	 *
+	 * @var string
+	 */
+	protected $_full_path = F2S_PLUGIN_FILE; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework API property.
+	/**
+	 * Add-on title displayed in Gravity Forms.
+	 *
+	 * @var string
+	 */
+	protected $_title = 'Form2Sheet'; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework API property.
+	/**
+	 * Short add-on title displayed in Gravity Forms.
+	 *
+	 * @var string
+	 */
+	protected $_short_title = 'Form2Sheet'; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework API property.
 
-	private static $_instance = null;
+	/**
+	 * Singleton instance required by the Gravity Forms add-on framework.
+	 *
+	 * @var F2S_GF_AddOn|null
+	 */
+	private static $_instance = null; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore -- Gravity Forms add-on framework convention.
+	/**
+	 * Cache of synced entries grouped by form ID.
+	 *
+	 * @var array
+	 */
 	private static $synced_entries_by_form = array();
 
+	/**
+	 * Get instance.
+	 *
+	 * @return mixed Result of get instance.
+	 */
 	public static function get_instance() {
 		if ( null === self::$_instance ) {
 			self::$_instance = new self();
@@ -38,8 +88,18 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		return self::$_instance;
 	}
 
+	/**
+	 * Whether the add-on admin hooks have been registered.
+	 *
+	 * @var bool
+	 */
 	private static $admin_hooks_registered = false;
 
+	/**
+	 * Init admin.
+	 *
+	 * @return mixed Result of init admin.
+	 */
 	public function init_admin() {
 		parent::init_admin();
 		self::register_admin_hooks();
@@ -67,6 +127,11 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		}
 	}
 
+	/**
+	 * Print entry list column styles.
+	 *
+	 * @return mixed Result of print entry list column styles.
+	 */
 	public function print_entry_list_column_styles() {
 		if ( ! is_admin() ) {
 			return;
@@ -79,6 +144,13 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		}
 	}
 
+	/**
+	 * Add entry list sync column.
+	 *
+	 * @param mixed $table_columns Table columns.
+	 * @param mixed $form_id Form ID.
+	 * @return mixed Result of add entry list sync column.
+	 */
 	public function add_entry_list_sync_column( $table_columns, $form_id ) {
 		$feeds = F2S_Sync_Engine::get_active_feeds_for_form( absint( $form_id ), 'gravityforms' );
 		if ( empty( $feeds ) ) {
@@ -102,6 +174,15 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		return $updated;
 	}
 
+	/**
+	 * Render entry list sync value.
+	 *
+	 * @param mixed $value Value to process.
+	 * @param mixed $form_id Form ID.
+	 * @param mixed $field_id Field id.
+	 * @param mixed $entry Form submission entry.
+	 * @return mixed Result of render entry list sync value.
+	 */
 	public function render_entry_list_sync_value( $value, $form_id, $field_id, $entry ) {
 		if ( 'f2s_sheet_sync' !== $field_id ) {
 			return $value;
@@ -115,14 +196,14 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 			$logs_table = $wpdb->prefix . 'f2s_logs';
 			// Preload the most recent 500 synced entry IDs to keep memory bounded on high-volume forms.
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$synced_ids = $wpdb->get_col(
+			$synced_ids                               = $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT DISTINCT entry_id FROM %i WHERE source_plugin = 'gravityforms' AND form_id = %d AND status = 'synced' AND entry_id > 0 ORDER BY entry_id DESC LIMIT 500",
 					$logs_table,
 					$form_id
 				)
 			);
-			$clean_ids = array_map( 'absint', (array) $synced_ids );
+			$clean_ids                                = array_map( 'absint', (array) $synced_ids );
 			self::$synced_entries_by_form[ $form_id ] = array(
 				'map'     => array_flip( $clean_ids ),
 				'min_id'  => ! empty( $clean_ids ) ? min( $clean_ids ) : 0,
@@ -157,6 +238,12 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 			. '</span></div>';
 	}
 
+	/**
+	 * Append google sheet toolbar button.
+	 *
+	 * @param mixed $preview_link Preview link.
+	 * @return mixed Result of append google sheet toolbar button.
+	 */
 	public function append_google_sheet_toolbar_button( $preview_link ) {
 		if ( ! is_admin() || ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'gravityforms_edit_forms' ) ) ) {
 			return $preview_link;
@@ -222,11 +309,23 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		return $buttons_html . $preview_link;
 	}
 
+	/**
+	 * Add form list column.
+	 *
+	 * @param mixed $columns Columns.
+	 * @return mixed Result of add form list column.
+	 */
 	public function add_form_list_column( $columns ) {
 		$columns['f2s_sheets'] = esc_html__( 'Sheet Integration', 'form2sheet' );
 		return $columns;
 	}
 
+	/**
+	 * Render form list column.
+	 *
+	 * @param mixed $item Item.
+	 * @return mixed Result of render form list column.
+	 */
 	public function render_form_list_column( $item ) {
 		$counts  = F2S_Module_Manager::get_form_feed_counts( 'gravityforms' );
 		$form_id = isset( $item->id ) ? absint( $item->id ) : 0;
@@ -236,6 +335,14 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		echo F2S_Module_Manager::render_status_badge_html( 'gravityforms', $form_id, $count );
 	}
 
+	/**
+	 * Register entry meta box.
+	 *
+	 * @param mixed $meta_boxes Meta boxes.
+	 * @param mixed $entry Form submission entry.
+	 * @param mixed $form Form definition.
+	 * @return mixed Result of register entry meta box.
+	 */
 	public function register_entry_meta_box( $meta_boxes, $entry, $form ) {
 		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'gravityforms_edit_forms' ) ) {
 			return $meta_boxes;
@@ -250,6 +357,12 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		return $meta_boxes;
 	}
 
+	/**
+	 * Render entry meta box.
+	 *
+	 * @param mixed $args Args.
+	 * @return mixed Result of render entry meta box.
+	 */
 	public function render_entry_meta_box( $args ) {
 		global $wpdb;
 
@@ -361,6 +474,12 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		<?php
 	}
 
+	/**
+	 * Feed list page.
+	 *
+	 * @param mixed $form Form definition.
+	 * @return mixed Result of feed list page.
+	 */
 	public function feed_list_page( $form = null ) {
 		$form_id    = is_array( $form ) && isset( $form['id'] ) ? absint( $form['id'] ) : absint( rgget( 'id' ) );
 		$wizard_url = admin_url( 'admin.php?page=form2sheet&tab=wizard&source=gravityforms&form_id=' . $form_id );
@@ -385,6 +504,11 @@ class F2S_GF_AddOn extends GFFeedAddOn {
 		<?php
 	}
 
+	/**
+	 * Plugin settings page.
+	 *
+	 * @return mixed Result of plugin settings page.
+	 */
 	public function plugin_settings_page() {
 		$settings_url = admin_url( 'admin.php?page=form2sheet&tab=settings' );
 		?>

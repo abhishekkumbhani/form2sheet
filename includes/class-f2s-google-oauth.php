@@ -19,6 +19,11 @@ class F2S_Google_OAuth {
 	const REVOKE_ENDPOINT   = 'https://oauth2.googleapis.com/revoke';
 	const USERINFO_ENDPOINT = 'https://www.googleapis.com/oauth2/v2/userinfo';
 
+	/**
+	 * Get scopes.
+	 *
+	 * @return mixed Result of get scopes.
+	 */
 	public static function get_scopes() {
 		return array(
 			'https://www.googleapis.com/auth/spreadsheets',
@@ -211,6 +216,11 @@ class F2S_Google_OAuth {
 		return self::get_credential_by_id();
 	}
 
+	/**
+	 * Get js origin.
+	 *
+	 * @return mixed Result of get js origin.
+	 */
 	public static function get_js_origin() {
 		$parsed = wp_parse_url( site_url() );
 		$scheme = ! empty( $parsed['scheme'] ) ? $parsed['scheme'] : 'https';
@@ -219,6 +229,11 @@ class F2S_Google_OAuth {
 		return $host ? $scheme . '://' . $host . $port : untrailingslashit( site_url() );
 	}
 
+	/**
+	 * Get redirect uri.
+	 *
+	 * @return mixed Result of get redirect uri.
+	 */
 	public static function get_redirect_uri() {
 		return admin_url( 'admin.php?page=form2sheet&f2s_oauth_callback=1' );
 	}
@@ -262,9 +277,16 @@ class F2S_Google_OAuth {
 		return self::AUTH_ENDPOINT . '?' . http_build_query( $params, '', '&', PHP_QUERY_RFC3986 );
 	}
 
+	/**
+	 * Handle callback.
+	 *
+	 * @param mixed $code Code.
+	 * @param mixed $state State.
+	 * @return mixed Result of handle callback.
+	 */
 	public static function handle_callback( $code, $state ) {
-		$user_id   = get_current_user_id();
-		$stored    = get_transient( 'f2s_oauth_state_' . $user_id );
+		$user_id = get_current_user_id();
+		$stored  = get_transient( 'f2s_oauth_state_' . $user_id );
 		delete_transient( 'f2s_oauth_state_' . $user_id );
 
 		$expected_state = is_array( $stored ) && isset( $stored['token'] ) ? $stored['token'] : (string) $stored;
@@ -313,6 +335,12 @@ class F2S_Google_OAuth {
 		return self::upsert_account( $profile, $body, $config['id'] );
 	}
 
+	/**
+	 * Fetch user profile.
+	 *
+	 * @param mixed $access_token Access token.
+	 * @return mixed Result of fetch user profile.
+	 */
 	private static function fetch_user_profile( $access_token ) {
 		$response = wp_remote_get(
 			self::USERINFO_ENDPOINT,
@@ -343,6 +371,14 @@ class F2S_Google_OAuth {
 		);
 	}
 
+	/**
+	 * Insert or update account.
+	 *
+	 * @param mixed $profile Profile.
+	 * @param mixed $tokens Tokens.
+	 * @param mixed $credential_id OAuth credential ID.
+	 * @return mixed Result of upsert account.
+	 */
 	private static function upsert_account( $profile, $tokens, $credential_id = '' ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'f2s_accounts';
@@ -387,6 +423,13 @@ class F2S_Google_OAuth {
 		return (int) $wpdb->insert_id;
 	}
 
+	/**
+	 * Get valid access token.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $force_refresh Force refresh.
+	 * @return mixed Result of get valid access token.
+	 */
 	public static function get_valid_access_token( $account_id, $force_refresh = false ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'f2s_accounts';
@@ -435,6 +478,14 @@ class F2S_Google_OAuth {
 		return $result;
 	}
 
+	/**
+	 * Refresh access token.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $refresh_token Refresh token.
+	 * @param mixed $credential_id OAuth credential ID.
+	 * @return mixed Result of refresh access token.
+	 */
 	private static function refresh_access_token( $account_id, $refresh_token, $credential_id = '' ) {
 		global $wpdb;
 		$table  = $wpdb->prefix . 'f2s_accounts';
@@ -490,6 +541,13 @@ class F2S_Google_OAuth {
 		return $body['access_token'];
 	}
 
+	/**
+	 * Mark account error.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $message Message to store.
+	 * @return mixed Result of mark account error.
+	 */
 	public static function mark_account_error( $account_id, $message ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -504,6 +562,11 @@ class F2S_Google_OAuth {
 		);
 	}
 
+	/**
+	 * Get accounts.
+	 *
+	 * @return mixed Result of get accounts.
+	 */
 	public static function get_accounts() {
 		global $wpdb;
 		$table = $wpdb->prefix . 'f2s_accounts';
@@ -513,8 +576,8 @@ class F2S_Google_OAuth {
 			return array();
 		}
 
-		$creds     = self::get_credentials();
-		$cred_map  = array();
+		$creds    = self::get_credentials();
+		$cred_map = array();
 		foreach ( $creds as $c ) {
 			$cred_map[ $c['id'] ] = $c['label'];
 		}
@@ -527,6 +590,12 @@ class F2S_Google_OAuth {
 		return $rows;
 	}
 
+	/**
+	 * Disconnect account.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @return mixed Result of disconnect account.
+	 */
 	public static function disconnect_account( $account_id ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'f2s_accounts';

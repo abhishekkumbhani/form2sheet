@@ -142,9 +142,9 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 	/**
 	 * Handle Contact Form 7 form submission before mail dispatch.
 	 *
-	 * @param WPCF7_ContactForm      $contact_form CF7 form instance.
-	 * @param bool                   $abort        Whether mail sending is aborted.
-	 * @param WPCF7_Submission|null  $submission   Submission instance.
+	 * @param WPCF7_ContactForm     $contact_form CF7 form instance.
+	 * @param bool                  $abort        Whether mail sending is aborted.
+	 * @param WPCF7_Submission|null $submission   Submission instance.
 	 */
 	public function on_submission( $contact_form, &$abort, $submission = null ) {
 		static $processed = array();
@@ -308,6 +308,8 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function get_form( $form_id ) {
 		if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
@@ -322,6 +324,8 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function get_form_fields( $form_id ) {
 		$form_obj = ( is_object( $form_id ) && ! empty( $form_id->cf7_form ) ) ? $form_id : $this->get_form( $form_id );
@@ -366,25 +370,92 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 			}
 		}
 
-		$fields[] = array( 'key' => 'entry_id', 'label' => __( 'Entry ID', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => 'date_created', 'label' => __( 'Submission Date', 'form2sheet' ), 'type' => 'date', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_url', 'label' => __( 'Page URL [_url]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_post_title', 'label' => __( 'Post Title [_post_title]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_post_url', 'label' => __( 'Post URL [_post_url]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_remote_ip', 'label' => __( 'IP Address [_remote_ip]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_user_agent', 'label' => __( 'User Agent [_user_agent]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_site_title', 'label' => __( 'Site Title [_site_title]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_user_login', 'label' => __( 'User Login [_user_login]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => '_user_email', 'label' => __( 'User Email [_user_email]', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => 'form_id', 'label' => __( 'Form ID', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => 'form_title', 'label' => __( 'Form Title', 'form2sheet' ), 'type' => 'meta', 'group' => 'meta' );
-		$fields[] = array( 'key' => 'custom_value', 'label' => __( 'Custom Value / Merge Template', 'form2sheet' ), 'type' => 'custom', 'group' => 'custom' );
+		$fields[] = array(
+			'key'   => 'entry_id',
+			'label' => __( 'Entry ID', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => 'date_created',
+			'label' => __( 'Submission Date', 'form2sheet' ),
+			'type'  => 'date',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_url',
+			'label' => __( 'Page URL [_url]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_post_title',
+			'label' => __( 'Post Title [_post_title]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_post_url',
+			'label' => __( 'Post URL [_post_url]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_remote_ip',
+			'label' => __( 'IP Address [_remote_ip]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_user_agent',
+			'label' => __( 'User Agent [_user_agent]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_site_title',
+			'label' => __( 'Site Title [_site_title]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_user_login',
+			'label' => __( 'User Login [_user_login]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => '_user_email',
+			'label' => __( 'User Email [_user_email]', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => 'form_id',
+			'label' => __( 'Form ID', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => 'form_title',
+			'label' => __( 'Form Title', 'form2sheet' ),
+			'type'  => 'meta',
+			'group' => 'meta',
+		);
+		$fields[] = array(
+			'key'   => 'custom_value',
+			'label' => __( 'Custom Value / Merge Template', 'form2sheet' ),
+			'type'  => 'custom',
+			'group' => 'custom',
+		);
 
 		return $fields;
 	}
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
 	 */
 	public function count_entries( $form_id ) {
 		global $wpdb;
@@ -401,6 +472,10 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $form_id Form ID.
+	 * @param mixed $offset Entry offset.
+	 * @param mixed $limit Maximum number of entries.
 	 */
 	public function get_entries( $form_id, $offset = 0, $limit = 20 ) {
 		// Contact Form 7 does not store historical form submissions in its own database table.
@@ -409,6 +484,8 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $entry_id Entry ID.
 	 */
 	public function get_entry( $entry_id ) {
 		return null;
@@ -416,6 +493,11 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $key Key.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
+	 * @param mixed $date_format PHP date format.
 	 */
 	public function extract_entry_value( $key, $form, $entry, $date_format = 'd/m/Y h:i:s A' ) {
 		$key = (string) $key;
@@ -457,6 +539,11 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $template Merge tag template.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
+	 * @param mixed $date_format PHP date format.
 	 */
 	public function resolve_custom_value( $template, $form, $entry, $date_format = 'd/m/Y h:i:s A' ) {
 		$resolved = (string) $template;
@@ -490,6 +577,10 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $feed Integration feed.
+	 * @param mixed $form Form definition.
+	 * @param mixed $entry Form submission entry.
 	 */
 	public function evaluate_conditional_logic( $feed, $form, $entry ) {
 		if ( empty( $feed['conditional_logic'] ) ) {
@@ -522,6 +613,9 @@ class F2S_Source_CF7 implements F2S_Source_Interface {
 
 	/**
 	 * {@inheritdoc}
+	 *
+	 * @param mixed $entry_id Entry ID.
+	 * @param mixed $note Entry note.
 	 */
 	public function add_entry_note( $entry_id, $note ) {
 		// Contact Form 7 does not have an entry-note system in core.

@@ -169,9 +169,9 @@ class F2S_Sync_Engine {
 	/**
 	 * Execute sync of an entry to a Google Sheet feed.
 	 *
-	 * @param array    $feed            Feed record.
-	 * @param mixed    $form            Form object/array.
-	 * @param array    $entry           Normalized entry array.
+	 * @param array      $feed            Feed record.
+	 * @param mixed      $form            Form object/array.
+	 * @param array      $entry           Normalized entry array.
 	 * @param int|null   $existing_log_id     Optional log ID to update on retry.
 	 * @param array|null $override_row_values Optional pre-built row values (for stateless form retries).
 	 * @return array
@@ -187,7 +187,10 @@ class F2S_Sync_Engine {
 		if ( empty( $row_values ) ) {
 			$msg = __( 'No mapped fields configured for this feed.', 'form2sheet' );
 			self::record_sync_result( $feed['id'], $source_plugin, $form_id, $entry_id, 'failed', 'append', $row_values, $msg, 0, $start_time, $existing_log_id );
-			return array( 'success' => false, 'message' => $msg );
+			return array(
+				'success' => false,
+				'message' => $msg,
+			);
 		}
 
 		$dup_mode  = ! empty( $settings['duplicate_mode'] ) ? $settings['duplicate_mode'] : 'allow';
@@ -208,7 +211,10 @@ class F2S_Sync_Engine {
 			if ( is_wp_error( $existing_row ) ) {
 				$msg = $existing_row->get_error_message();
 				self::record_sync_result( $feed['id'], $source_plugin, $form_id, $entry_id, 'failed', 'lookup', $row_values, $msg, 0, $start_time, $existing_log_id );
-				return array( 'success' => false, 'message' => $msg );
+				return array(
+					'success' => false,
+					'message' => $msg,
+				);
 			}
 
 			if ( false !== $existing_row && $existing_row > 1 ) {
@@ -219,7 +225,12 @@ class F2S_Sync_Engine {
 						$existing_row
 					);
 					self::record_sync_result( $feed['id'], $source_plugin, $form_id, $entry_id, 'skipped', 'skip', $row_values, $msg, $existing_row, $start_time, $existing_log_id );
-					return array( 'success' => true, 'skipped' => true, 'message' => $msg, 'row_number' => $existing_row );
+					return array(
+						'success'    => true,
+						'skipped'    => true,
+						'message'    => $msg,
+						'row_number' => $existing_row,
+					);
 				}
 
 				if ( 'update' === $dup_mode ) {
@@ -254,7 +265,10 @@ class F2S_Sync_Engine {
 			if ( $adapter ) {
 				$adapter->add_entry_note( $entry_id, sprintf( 'Form2Sheet (%s) failed: %s', $feed['name'], $msg ) );
 			}
-			return array( 'success' => false, 'message' => $msg );
+			return array(
+				'success' => false,
+				'message' => $msg,
+			);
 		}
 
 		$row_num = isset( $result['row_number'] ) ? (int) $result['row_number'] : 0;
@@ -500,12 +514,31 @@ class F2S_Sync_Engine {
 		$row['is_active']         = (int) $row['is_active'];
 		$row['total_synced']      = (int) $row['total_synced'];
 		$row['total_failed']      = (int) $row['total_failed'];
-		$row['field_mapping']     = json_decode( (string) $row['field_mapping'], true ) ?: array();
-		$row['conditional_logic'] = json_decode( (string) $row['conditional_logic'], true ) ?: array();
-		$row['settings']          = json_decode( (string) $row['settings'], true ) ?: array();
+		$row['field_mapping']     = json_decode( (string) $row['field_mapping'], true );
+		$row['conditional_logic'] = json_decode( (string) $row['conditional_logic'], true );
+		$row['settings']          = json_decode( (string) $row['settings'], true );
+		$row['field_mapping']     = is_array( $row['field_mapping'] ) ? $row['field_mapping'] : array();
+		$row['conditional_logic'] = is_array( $row['conditional_logic'] ) ? $row['conditional_logic'] : array();
+		$row['settings']          = is_array( $row['settings'] ) ? $row['settings'] : array();
 		return $row;
 	}
 
+	/**
+	 * Record sync result.
+	 *
+	 * @param mixed $feed_id Feed id.
+	 * @param mixed $source_plugin Form plugin slug.
+	 * @param mixed $form_id Form ID.
+	 * @param mixed $entry_id Entry ID.
+	 * @param mixed $status Status.
+	 * @param mixed $action Action.
+	 * @param mixed $payload Payload.
+	 * @param mixed $message Message to store.
+	 * @param mixed $row_number Row number.
+	 * @param mixed $start_time Start time.
+	 * @param mixed $log_id Log id.
+	 * @return mixed Result of record sync result.
+	 */
 	private static function record_sync_result( $feed_id, $source_plugin, $form_id, $entry_id, $status, $action, $payload, $message, $row_number, $start_time, $log_id = null ) {
 		global $wpdb;
 
@@ -572,6 +605,12 @@ class F2S_Sync_Engine {
 		}
 	}
 
+	/**
+	 * Insert log.
+	 *
+	 * @param mixed $data Data.
+	 * @return mixed Result of insert log.
+	 */
 	public static function insert_log( $data ) {
 		global $wpdb;
 		$now = current_time( 'mysql', true );

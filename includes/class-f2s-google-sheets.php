@@ -17,6 +17,15 @@ class F2S_Google_Sheets {
 	const SHEETS_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
 	const DRIVE_BASE  = 'https://www.googleapis.com/drive/v3/files';
 
+	/**
+	 * Request.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $url Request URL.
+	 * @param mixed $method HTTP method.
+	 * @param mixed $body Request body.
+	 * @return mixed Result of request.
+	 */
 	private static function request( $account_id, $url, $method = 'GET', $body = null ) {
 		$token = F2S_Google_OAuth::get_valid_access_token( $account_id );
 		if ( is_wp_error( $token ) ) {
@@ -58,6 +67,15 @@ class F2S_Google_Sheets {
 		return is_array( $decoded ) ? $decoded : array();
 	}
 
+	/**
+	 * Execute http.
+	 *
+	 * @param mixed $token OAuth access token.
+	 * @param mixed $url Request URL.
+	 * @param mixed $method HTTP method.
+	 * @param mixed $body Request body.
+	 * @return mixed Result of execute http.
+	 */
 	private static function execute_http( $token, $url, $method, $body ) {
 		$args = array(
 			'method'  => $method,
@@ -76,6 +94,13 @@ class F2S_Google_Sheets {
 		return wp_remote_request( $url, $args );
 	}
 
+	/**
+	 * List spreadsheets.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $search Search.
+	 * @return mixed Result of list spreadsheets.
+	 */
 	public static function list_spreadsheets( $account_id, $search = '' ) {
 		$q = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
 		if ( '' !== trim( (string) $search ) ) {
@@ -122,6 +147,13 @@ class F2S_Google_Sheets {
 		return $files;
 	}
 
+	/**
+	 * Get spreadsheet.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @return mixed Result of get spreadsheet.
+	 */
 	public static function get_spreadsheet( $account_id, $spreadsheet_id ) {
 		$spreadsheet_id = (string) $spreadsheet_id;
 		if ( ! preg_match( '/^[A-Za-z0-9_-]{5,128}$/', $spreadsheet_id ) ) {
@@ -160,6 +192,14 @@ class F2S_Google_Sheets {
 		);
 	}
 
+	/**
+	 * Get sheet headers.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @return mixed Result of get sheet headers.
+	 */
 	public static function get_sheet_headers( $account_id, $spreadsheet_id, $sheet_name ) {
 		if ( ! preg_match( '/^[A-Za-z0-9_-]{5,128}$/', (string) $spreadsheet_id ) ) {
 			return new WP_Error( 'f2s_invalid_spreadsheet_id', __( 'Invalid Google Spreadsheet ID.', 'form2sheet' ) );
@@ -186,6 +226,12 @@ class F2S_Google_Sheets {
 		return $headers;
 	}
 
+	/**
+	 * Validate spreadsheet id.
+	 *
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @return mixed Result of validate spreadsheet id.
+	 */
 	private static function validate_spreadsheet_id( $spreadsheet_id ) {
 		if ( ! preg_match( '/^[A-Za-z0-9_-]{5,128}$/', (string) $spreadsheet_id ) ) {
 			return new WP_Error( 'f2s_invalid_spreadsheet_id', __( 'Invalid Google Spreadsheet ID.', 'form2sheet' ) );
@@ -193,6 +239,15 @@ class F2S_Google_Sheets {
 		return true;
 	}
 
+	/**
+	 * Create headers.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $headers Headers.
+	 * @return mixed Result of create headers.
+	 */
 	public static function create_headers( $account_id, $spreadsheet_id, $sheet_name, $headers ) {
 		$valid = self::validate_spreadsheet_id( $spreadsheet_id );
 		if ( is_wp_error( $valid ) ) {
@@ -216,6 +271,16 @@ class F2S_Google_Sheets {
 		);
 	}
 
+	/**
+	 * Set cell value.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $cell Cell.
+	 * @param mixed $value Value to process.
+	 * @return mixed Result of set cell value.
+	 */
 	public static function set_cell_value( $account_id, $spreadsheet_id, $sheet_name, $cell, $value ) {
 		$valid = self::validate_spreadsheet_id( $spreadsheet_id );
 		if ( is_wp_error( $valid ) ) {
@@ -290,6 +355,16 @@ class F2S_Google_Sheets {
 		);
 	}
 
+	/**
+	 * Set and freeze header row.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $headers Headers.
+	 * @param mixed $options Options.
+	 * @return mixed Result of set and freeze header row.
+	 */
 	public static function set_and_freeze_header_row( $account_id, $spreadsheet_id, $sheet_name, $headers, $options = array() ) {
 		$opts = wp_parse_args(
 			$options,
@@ -324,9 +399,19 @@ class F2S_Google_Sheets {
 			return $existing_headers;
 		}
 
-		$existing_names   = array_map( static function ( $h ) { return trim( (string) $h['name'] ); }, $existing_headers );
+		$existing_names   = array_map(
+			static function ( $h ) {
+				return trim( (string) $h['name'] );
+			},
+			$existing_headers
+		);
 		$has_top_row_data = ! empty( array_filter( $existing_names, 'strlen' ) );
-		$target_names     = array_map( static function ( $h ) { return trim( (string) $h ); }, array_values( $headers ) );
+		$target_names     = array_map(
+			static function ( $h ) {
+				return trim( (string) $h );
+			},
+			array_values( $headers )
+		);
 		$already_matches  = $has_top_row_data && array_slice( $existing_names, 0, count( $target_names ) ) === $target_names;
 		$col_count        = max( 1, count( $target_names ) );
 
@@ -464,8 +549,8 @@ class F2S_Google_Sheets {
 		if ( ! empty( $opts['auto_resize'] ) ) {
 			$resize_requests = array();
 			foreach ( array_values( $target_names ) as $col_idx => $hdr_text ) {
-				$char_len   = function_exists( 'mb_strlen' ) ? mb_strlen( (string) $hdr_text, 'UTF-8' ) : strlen( (string) $hdr_text );
-				$pixel_size = max( 130, min( 420, ( $char_len * 10 ) + 44 ) );
+				$char_len          = function_exists( 'mb_strlen' ) ? mb_strlen( (string) $hdr_text, 'UTF-8' ) : strlen( (string) $hdr_text );
+				$pixel_size        = max( 130, min( 420, ( $char_len * 10 ) + 44 ) );
 				$resize_requests[] = array(
 					'updateDimensionProperties' => array(
 						'range'      => array(
@@ -492,6 +577,16 @@ class F2S_Google_Sheets {
 		);
 	}
 
+	/**
+	 * Format date columns.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $column_indices Column indices.
+	 * @param mixed $php_format Php format.
+	 * @return mixed Result of format date columns.
+	 */
 	public static function format_date_columns( $account_id, $spreadsheet_id, $sheet_name, $column_indices, $php_format = 'd/m/Y h:i:s A' ) {
 		$column_indices = array_values( array_unique( array_map( 'absint', (array) $column_indices ) ) );
 		if ( empty( $column_indices ) ) {
@@ -546,6 +641,15 @@ class F2S_Google_Sheets {
 		return self::request( $account_id, $batch_url, 'POST', array( 'requests' => $requests ) );
 	}
 
+	/**
+	 * Reorder columns by headers.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $target_headers Target headers.
+	 * @return mixed Result of reorder columns by headers.
+	 */
 	public static function reorder_columns_by_headers( $account_id, $spreadsheet_id, $sheet_name, $target_headers ) {
 		$meta = self::get_spreadsheet( $account_id, $spreadsheet_id );
 		if ( is_wp_error( $meta ) ) {
@@ -569,12 +673,17 @@ class F2S_Google_Sheets {
 			return $current_headers;
 		}
 
-		$current_names = array_map( static function ( $h ) { return trim( (string) $h['name'] ); }, $current_headers );
+		$current_names = array_map(
+			static function ( $h ) {
+				return trim( (string) $h['name'] );
+			},
+			$current_headers
+		);
 		$requests      = array();
 		$working       = $current_names;
 
 		foreach ( array_values( $target_headers ) as $dest_idx => $header_name ) {
-			$needle  = trim( (string) $header_name );
+			$needle = trim( (string) $header_name );
 			if ( '' === $needle ) {
 				continue;
 			}
@@ -618,6 +727,12 @@ class F2S_Google_Sheets {
 		return self::request( $account_id, $batch_url, 'POST', array( 'requests' => $requests ) );
 	}
 
+	/**
+	 * Php date format to sheets pattern.
+	 *
+	 * @param mixed $php_format Php format.
+	 * @return mixed Result of php date format to sheets pattern.
+	 */
 	public static function php_date_format_to_sheets_pattern( $php_format ) {
 		$map = array(
 			'd' => 'dd',
@@ -652,6 +767,14 @@ class F2S_Google_Sheets {
 		return '' !== $pattern ? $pattern : 'dd/MM/yyyy hh:mm:ss am/pm';
 	}
 
+	/**
+	 * Create spreadsheet.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $title Title.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @return mixed Result of create spreadsheet.
+	 */
 	public static function create_spreadsheet( $account_id, $title, $sheet_name = 'Submissions' ) {
 		$body = array(
 			'properties' => array(
@@ -660,7 +783,7 @@ class F2S_Google_Sheets {
 			'sheets'     => array(
 				array(
 					'properties' => array(
-						'title'          => sanitize_text_field( $sheet_name ?: 'Submissions' ),
+						'title'          => sanitize_text_field( '' !== $sheet_name ? $sheet_name : 'Submissions' ),
 						'gridProperties' => array(
 							'frozenRowCount' => 1,
 						),
@@ -681,6 +804,16 @@ class F2S_Google_Sheets {
 		);
 	}
 
+	/**
+	 * Append row.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $row_values Row values.
+	 * @param mixed $value_input_option Value input option.
+	 * @return mixed Result of append row.
+	 */
 	public static function append_row( $account_id, $spreadsheet_id, $sheet_name, $row_values, $value_input_option = 'USER_ENTERED' ) {
 		$valid = self::validate_spreadsheet_id( $spreadsheet_id );
 		if ( is_wp_error( $valid ) ) {
@@ -718,6 +851,17 @@ class F2S_Google_Sheets {
 		);
 	}
 
+	/**
+	 * Update row.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $row_number Row number.
+	 * @param mixed $row_values Row values.
+	 * @param mixed $value_input_option Value input option.
+	 * @return mixed Result of update row.
+	 */
 	public static function update_row( $account_id, $spreadsheet_id, $sheet_name, $row_number, $row_values, $value_input_option = 'USER_ENTERED' ) {
 		$valid = self::validate_spreadsheet_id( $spreadsheet_id );
 		if ( is_wp_error( $valid ) ) {
@@ -751,6 +895,16 @@ class F2S_Google_Sheets {
 		);
 	}
 
+	/**
+	 * Find row by column value.
+	 *
+	 * @param mixed $account_id Google account ID.
+	 * @param mixed $spreadsheet_id Google spreadsheet ID.
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $column_index Column index.
+	 * @param mixed $target_value Target value.
+	 * @return mixed Result of find row by column value.
+	 */
 	public static function find_row_by_column_value( $account_id, $spreadsheet_id, $sheet_name, $column_index, $target_value ) {
 		$valid = self::validate_spreadsheet_id( $spreadsheet_id );
 		if ( is_wp_error( $valid ) ) {
@@ -785,11 +939,24 @@ class F2S_Google_Sheets {
 		return false;
 	}
 
+	/**
+	 * Format a1 range.
+	 *
+	 * @param mixed $sheet_name Worksheet name.
+	 * @param mixed $cells Cells.
+	 * @return mixed Result of format a1 range.
+	 */
 	public static function format_a1_range( $sheet_name, $cells ) {
 		$escaped = str_replace( "'", "''", $sheet_name );
 		return "'{$escaped}'!{$cells}";
 	}
 
+	/**
+	 * Index to column letter.
+	 *
+	 * @param mixed $index Index.
+	 * @return mixed Result of index to column letter.
+	 */
 	public static function index_to_column_letter( $index ) {
 		$index  = max( 0, (int) $index );
 		$letter = '';
@@ -800,6 +967,12 @@ class F2S_Google_Sheets {
 		return $letter;
 	}
 
+	/**
+	 * Extract row number from range.
+	 *
+	 * @param mixed $range Range.
+	 * @return mixed Result of extract row number from range.
+	 */
 	private static function extract_row_number_from_range( $range ) {
 		if ( preg_match( '/![A-Z]+(\d+)/', (string) $range, $matches ) ) {
 			return absint( $matches[1] );
